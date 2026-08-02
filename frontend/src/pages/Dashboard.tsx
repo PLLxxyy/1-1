@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
+import { ArrowUpOutlined, ClockCircleOutlined, ExclamationCircleOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { Card, Col, List, Row, Skeleton, Space, Statistic, Typography } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import { dashboardApi, DashboardSummary } from '../api/dashboard';
 import { RiskLevelTag } from '../components/common/RiskLevelTag';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -10,6 +12,7 @@ import { SeverityLevel } from '../types/enums';
 export function Dashboard() {
   const [summary, setSummary] = useState<DashboardSummary>();
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     dashboardApi.summary().then(setSummary).finally(() => setLoading(false));
@@ -77,6 +80,52 @@ export function Dashboard() {
         <Col xs={24} md={6}>
           <Card>
             <Statistic title="本月培训完成率" value={summary.trainingCompletionRate} suffix="%" />
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} md={6}>
+          <Card hoverable onClick={() => navigate('/hazards')}>
+            <Statistic
+              title="隐患总数"
+              value={summary.hazards.total}
+              prefix={<SafetyCertificateOutlined />}
+              suffix="项"
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card hoverable onClick={() => navigate('/hazards?status=PendingReview')}>
+            <Statistic
+              title="待复核隐患"
+              value={summary.hazards.pendingReview}
+              prefix={<ClockCircleOutlined />}
+              valueStyle={{ color: '#722ed1' }}
+              suffix="项"
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card hoverable onClick={() => navigate('/hazards')}>
+            <Statistic
+              title="超期未关闭"
+              value={summary.hazards.overdueCount}
+              prefix={<ExclamationCircleOutlined />}
+              valueStyle={{ color: summary.hazards.overdueCount > 0 ? '#cf1322' : undefined }}
+              suffix="项"
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card hoverable onClick={() => navigate('/incidents')}>
+            <Statistic
+              title="已升级事件"
+              value={summary.hazards.escalatedCount}
+              prefix={<ArrowUpOutlined />}
+              valueStyle={{ color: summary.hazards.escalatedCount > 0 ? '#fa541c' : undefined }}
+              suffix="起"
+            />
           </Card>
         </Col>
       </Row>

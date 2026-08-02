@@ -4,6 +4,7 @@ import bcrypt = require('bcryptjs');
 import dayjs = require('dayjs');
 import { Repository } from 'typeorm';
 import { WorkerCertification } from '../../models/certification.entity';
+import { SafetyHazard } from '../../models/hazard.entity';
 import { InspectionItem } from '../../models/inspectionItem.entity';
 import { SafetyIncident } from '../../models/incident.entity';
 import { SafetyInspection } from '../../models/inspection.entity';
@@ -14,6 +15,8 @@ import {
   AssessmentMethod,
   CertStatus,
   CertificationType,
+  HazardLevel,
+  HazardStatus,
   IncidentCategory,
   IncidentStatus,
   InspectionStatus,
@@ -30,6 +33,7 @@ export class SeedService implements OnApplicationBootstrap {
     @InjectRepository(User) private readonly userRepository: Repository<User>,
     @InjectRepository(SafetyIncident) private readonly incidentRepository: Repository<SafetyIncident>,
     @InjectRepository(SafetyInspection) private readonly inspectionRepository: Repository<SafetyInspection>,
+    @InjectRepository(SafetyHazard) private readonly hazardRepository: Repository<SafetyHazard>,
     @InjectRepository(SafetyTraining) private readonly trainingRepository: Repository<SafetyTraining>,
     @InjectRepository(WorkerCertification)
     private readonly certificationRepository: Repository<WorkerCertification>,
@@ -40,6 +44,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.seedUsers();
     await this.seedIncidents();
     await this.seedInspections();
+    await this.seedHazards();
     await this.seedTrainings();
     await this.seedCertifications();
   }
@@ -116,12 +121,14 @@ export class SeedService implements OnApplicationBootstrap {
         passed: true,
         remark: '符合方案',
         photoUrls: [],
+        level: HazardLevel.Low,
       }),
       Object.assign(new InspectionItem(), {
         name: '连墙件设置间距',
         passed: false,
         remark: '东侧一处缺失',
         photoUrls: [],
+        level: HazardLevel.High,
       }),
     ];
     await this.inspectionRepository.save([
@@ -148,6 +155,70 @@ export class SeedService implements OnApplicationBootstrap {
         hazardCount: 0,
         passedCount: 0,
         items: [],
+      },
+    ]);
+  }
+
+  private async seedHazards() {
+    if (await this.hazardRepository.count()) return;
+    const failedInspection = await this.inspectionRepository.findOne({
+      where: { name: '周例行脚手架专项检查' },
+    });
+    const failedItem = failedInspection?.items.find((item) => !item.passed);
+    if (!failedInspection || !failedItem) return;
+
+    await this.hazardRepository.save([
+      {
+        title: failedItem.name,
+        description: failedItem.remark ?? '脚手架专项检查发现',
+        level: failedItem.level,
+        status: HazardStatus.Rectifying,
+        sourceInspectionId: failedInspection.id,
+        sourceItemId: failedItem.id ?? null,
+        inspectorId: 3,
+        assigneeId: 4,
+        reviewerId: null,
+        deadline: dayjs().add(2, 'day').format('YYYY-MM-DD'),
+        rectificationNote: null,
+        rectificationPhotoUrls: null,
+        submittedAt: null,
+        closedAt: null,
+        returnReason: null,
+        timeline: [
+          {
+            at: dayjs().subtract(1, 'day').toISOString(),
+            label: '检查未通过，隐患已自动生成',
+            actorId: 3,
+            note: failedItem.remark ?? undefined,
+          },
+          {
+            at: dayjs().subtract(1, 'day').toISOString(),
+            label: '已指派整改人 #4，期限 3 个自然日',
+            actorId: 3,
+          },
+        ],
+      },
+      {
+        title: '配电箱未上锁且周边堆料',
+        description: '钢筋加工棚二级配电箱箱门未锁，前方堆放钢筋，存在触电隐患。',
+        level: HazardLevel.Critical,
+        status: HazardStatus.PendingReview,
+        sourceInspectionId: failedInspection.id,
+        sourceItemId: null,
+        inspectorId: 3,
+        assigneeId: 4,
+        reviewerId: null,
+        deadline: dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
+        rectificationNote: '已清空堆料、加装箱锁并张贴警示标识。',
+        rectificationPhotoUrls: [],
+        submittedAt: dayjs().toDate(),
+        closedAt: null,
+        returnReason: null,
+        timeline: [
+          { at: dayjs().subtract(3, 'day').toISOString(), label: '检查未通过，隐患已自动生成', actorId: 3 },
+          { at: dayjs().subtract(3, 'day').toISOString(), label: '已指派整改人 #4，期限 2 个自然日', actorId: 3 },
+          { at: dayjs().toISOString(), label: '整改说明已提交，等待复核', actorId: 4, note: '已清空堆料、加装箱锁并张贴警示标识。' },
+        ],
       },
     ]);
   }

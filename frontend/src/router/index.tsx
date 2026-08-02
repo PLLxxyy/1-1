@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { CertReview } from '../pages/CertReview';
 import { Dashboard } from '../pages/Dashboard';
+import { HazardManage } from '../pages/HazardManage';
 import { IncidentManage } from '../pages/IncidentManage';
 import { InspectionManage } from '../pages/InspectionManage';
 import { TrainingManage } from '../pages/TrainingManage';
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: 'dashboard', element: <Dashboard /> },
       { path: 'incidents', element: <IncidentManage /> },
+      { path: 'hazards', element: <HazardManage /> },
       { path: 'inspections', element: <InspectionManage /> },
       { path: 'trainings', element: <TrainingManage /> },
       {

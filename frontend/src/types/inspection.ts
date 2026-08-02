@@ -1,4 +1,4 @@
-import { InspectionStatus, InspectionType } from './enums';
+import { HazardLevel, InspectionStatus, InspectionType } from './enums';
 
 export interface InspectionItem {
   id?: number;
@@ -6,6 +6,7 @@ export interface InspectionItem {
   passed: boolean;
   remark?: string | null;
   photoUrls: string[];
+  level?: HazardLevel;
 }
 
 export interface SafetyInspection {
@@ -20,4 +21,9 @@ export interface SafetyInspection {
   hazardCount: number;
   passedCount: number;
   items: InspectionItem[];
+}
+
+export interface InspectionExecuteResult {
+  inspection: SafetyInspection;
+  generatedHazards: number;
 }

@@ -2,6 +2,15 @@ import { apiPaths } from '../constants/apiPaths';
 import type { SafetyIncident } from '../types';
 import { request, unwrap } from '../utils/request';
 
+export interface DashboardHazardStats {
+  total: number;
+  pendingReview: number;
+  overdueCount: number;
+  escalatedCount: number;
+  pendingAssignment: number;
+  statusCounts: Array<{ status: string; count: number }>;
+}
+
 export interface DashboardSummary {
   incidents: {
     total: number;
@@ -10,6 +19,7 @@ export interface DashboardSummary {
     pendingCorrectives: SafetyIncident[];
     trend: Array<{ date: string; count: number }>;
   };
+  hazards: DashboardHazardStats;
   inspectionSummary: {
     total: number;
     failed: number;
