@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -24,7 +25,7 @@ export class SafetyIncident {
   @Column({ type: 'varchar', length: 120 })
   site!: string;
 
-  @Column({ type: 'varchar', length: 120 })
+  @Column({ type: 'varchar', length: 160 })
   area!: string;
 
   @Column({ type: 'enum', enum: SeverityLevel })
@@ -50,6 +51,10 @@ export class SafetyIncident {
 
   @Column({ type: 'int' })
   reporterId!: number;
+
+  @Index({ unique: true })
+  @Column({ type: 'int', nullable: true })
+  sourceHazardId!: number | null;
 
   @Column({ type: 'json', nullable: true })
   timeline!: Array<{ at: string; label: string; actorId?: number; note?: string }> | null;

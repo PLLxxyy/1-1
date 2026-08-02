@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { Card, Col, List, Row, Skeleton, Space, Statistic, Typography } from 'antd';
+import { SafetyCertificateOutlined, ClockCircleOutlined, AlertOutlined, RiseOutlined } from '@ant-design/icons';
 import { dashboardApi, DashboardSummary } from '../api/dashboard';
 import { RiskLevelTag } from '../components/common/RiskLevelTag';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -54,7 +55,7 @@ export function Dashboard() {
       <div className="page-header">
         <div>
           <Typography.Title level={2}>安全概览仪表盘</Typography.Title>
-          <Typography.Text type="secondary">近 30 天事件、检查与培训状态</Typography.Text>
+          <Typography.Text type="secondary">近 30 天事件、检查、隐患与培训状态</Typography.Text>
         </div>
       </div>
 
@@ -77,6 +78,49 @@ export function Dashboard() {
         <Col xs={24} md={6}>
           <Card>
             <Statistic title="本月培训完成率" value={summary.trainingCompletionRate} suffix="%" />
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic
+              title={<Space><SafetyCertificateOutlined />隐患总数</Space>}
+              value={summary.hazards.total}
+              suffix="项"
+              valueStyle={{ color: '#1f6f59' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic
+              title={<Space><ClockCircleOutlined />待复核</Space>}
+              value={summary.hazards.pendingReviewCount}
+              suffix="项"
+              valueStyle={{ color: '#722ed1' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic
+              title={<Space><AlertOutlined />已超期</Space>}
+              value={summary.hazards.overdueCount}
+              suffix="项"
+              valueStyle={{ color: summary.hazards.overdueCount > 0 ? '#cf1322' : undefined }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic
+              title={<Space><RiseOutlined />已升级</Space>}
+              value={summary.hazards.escalatedCount}
+              suffix="项"
+              valueStyle={{ color: summary.hazards.escalatedCount > 0 ? '#d4380d' : undefined }}
+            />
           </Card>
         </Col>
       </Row>
