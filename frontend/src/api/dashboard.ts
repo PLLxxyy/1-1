@@ -10,6 +10,12 @@ export interface DashboardSummary {
     pendingCorrectives: SafetyIncident[];
     trend: Array<{ date: string; count: number }>;
   };
+  hazards: {
+    total: number;
+    pendingReviewCount: number;
+    overdueCount: number;
+    escalatedCount: number;
+  };
   inspectionSummary: {
     total: number;
     failed: number;

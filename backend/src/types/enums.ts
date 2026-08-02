@@ -73,6 +73,13 @@ export enum UserRole {
   Worker = 'Worker',
 }
 
+export enum HazardStatus {
+  PendingAssign = 'PendingAssign',
+  Rectifying = 'Rectifying',
+  PendingReview = 'PendingReview',
+  Closed = 'Closed',
+}
+
 export enum ErrorCode {
   Unauthorized = 'UNAUTHORIZED',
   Forbidden = 'FORBIDDEN',

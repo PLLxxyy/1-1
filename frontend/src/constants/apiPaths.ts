@@ -12,6 +12,15 @@ export const apiPaths = {
     corrective: (id: number) => `/api/incidents/${id}/corrective`,
     close: (id: number) => `/api/incidents/${id}/close`,
   },
+  hazards: {
+    base: '/api/hazards',
+    detail: (id: number) => `/api/hazards/${id}`,
+    assign: (id: number) => `/api/hazards/${id}/assign`,
+    rectify: (id: number) => `/api/hazards/${id}/rectify`,
+    review: (id: number) => `/api/hazards/${id}/review`,
+    escalate: '/api/hazards/escalate/overdue',
+    stats: '/api/hazards/stats/overview',
+  },
   inspections: {
     base: '/api/inspections',
     execute: (id: number) => `/api/inspections/${id}/execute`,

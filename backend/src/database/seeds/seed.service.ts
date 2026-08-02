@@ -4,6 +4,7 @@ import bcrypt = require('bcryptjs');
 import dayjs = require('dayjs');
 import { Repository } from 'typeorm';
 import { WorkerCertification } from '../../models/certification.entity';
+import { SafetyHazard } from '../../models/hazard.entity';
 import { InspectionItem } from '../../models/inspectionItem.entity';
 import { SafetyIncident } from '../../models/incident.entity';
 import { SafetyInspection } from '../../models/inspection.entity';
@@ -14,6 +15,7 @@ import {
   AssessmentMethod,
   CertStatus,
   CertificationType,
+  HazardStatus,
   IncidentCategory,
   IncidentStatus,
   InspectionStatus,
@@ -33,6 +35,7 @@ export class SeedService implements OnApplicationBootstrap {
     @InjectRepository(SafetyTraining) private readonly trainingRepository: Repository<SafetyTraining>,
     @InjectRepository(WorkerCertification)
     private readonly certificationRepository: Repository<WorkerCertification>,
+    @InjectRepository(SafetyHazard) private readonly hazardRepository: Repository<SafetyHazard>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -40,6 +43,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.seedUsers();
     await this.seedIncidents();
     await this.seedInspections();
+    await this.seedHazards();
     await this.seedTrainings();
     await this.seedCertifications();
   }
@@ -148,6 +152,78 @@ export class SeedService implements OnApplicationBootstrap {
         hazardCount: 0,
         passedCount: 0,
         items: [],
+      },
+    ]);
+  }
+
+  private async seedHazards() {
+    if (await this.hazardRepository.count()) return;
+    const inspections = await this.inspectionRepository.find({ relations: ['items'] });
+    const failedInspection = inspections.find((i) => i.status === InspectionStatus.Failed);
+    if (!failedInspection) return;
+    const failedItem = failedInspection.items.find((item) => !item.passed);
+    if (!failedItem) return;
+
+    await this.hazardRepository.save([
+      {
+        title: failedItem.name,
+        description: failedItem.remark,
+        sourceInspectionId: failedInspection.id,
+        sourceItemName: failedItem.name,
+        area: failedInspection.area,
+        level: SeverityLevel.Moderate,
+        inspectorId: failedInspection.inspectorId,
+        assigneeId: 4,
+        deadline: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+        status: HazardStatus.Rectifying,
+        rectificationNote: null,
+        rectificationPhotoUrls: null,
+        reviewNote: null,
+        reopenCount: 0,
+        timeline: [
+          { at: dayjs().subtract(1, 'day').toISOString(), label: '检查未通过，隐患已生成', actorId: 3 },
+          { at: dayjs().subtract(1, 'day').toISOString(), label: '已指派整改人 #4，期限至 ' + dayjs().add(3, 'day').format('YYYY-MM-DD'), actorId: 3 },
+        ],
+      },
+      {
+        title: '临时用电线路老化',
+        description: '钢筋加工棚分配电箱进线外皮龟裂',
+        sourceInspectionId: failedInspection.id,
+        sourceItemName: '临时用电线路老化',
+        area: '钢筋加工棚',
+        level: SeverityLevel.Major,
+        inspectorId: 3,
+        assigneeId: 4,
+        deadline: dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
+        status: HazardStatus.PendingReview,
+        rectificationNote: '已更换全新 YC 3×6+1 电缆，并加装防护套管。',
+        rectificationPhotoUrls: [],
+        reviewNote: null,
+        reopenCount: 0,
+        timeline: [
+          { at: dayjs().subtract(5, 'day').toISOString(), label: '检查未通过，隐患已生成', actorId: 3 },
+          { at: dayjs().subtract(4, 'day').toISOString(), label: '已指派整改人 #4，期限至 ' + dayjs().subtract(1, 'day').format('YYYY-MM-DD'), actorId: 3 },
+          { at: dayjs().subtract(2, 'day').toISOString(), label: '整改说明已提交，待复核', actorId: 4, note: '已更换全新 YC 3×6+1 电缆，并加装防护套管。' },
+        ],
+      },
+      {
+        title: '安全警示标识缺失',
+        description: '基坑边缘缺少当心坠落标识',
+        sourceInspectionId: failedInspection.id,
+        sourceItemName: '安全警示标识缺失',
+        area: '基坑周边',
+        level: SeverityLevel.Minor,
+        inspectorId: 3,
+        assigneeId: null,
+        deadline: null,
+        status: HazardStatus.PendingAssign,
+        rectificationNote: null,
+        rectificationPhotoUrls: null,
+        reviewNote: null,
+        reopenCount: 0,
+        timeline: [
+          { at: dayjs().toISOString(), label: '检查未通过，隐患已生成', actorId: 3 },
+        ],
       },
     ]);
   }
