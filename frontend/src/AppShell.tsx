@@ -5,6 +5,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   ScrollText,
+  ShieldAlert,
 } from 'lucide-react';
 import { Layout, Menu, Select, Space, Typography } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ const menuItems = [
   { key: '/dashboard', icon: <LayoutDashboard size={18} />, label: '安全概览' },
   { key: '/incidents', icon: <AlertTriangle size={18} />, label: '事件管理' },
   { key: '/inspections', icon: <ClipboardCheck size={18} />, label: '检查管理' },
+  { key: '/hazards', icon: <ShieldAlert size={18} />, label: '隐患管理' },
   { key: '/trainings', icon: <GraduationCap size={18} />, label: '培训管理' },
   { key: '/certifications', icon: <FileCheck2 size={18} />, label: '资质审核' },
   { key: '/audit-logs', icon: <ScrollText size={18} />, label: '审计日志' },

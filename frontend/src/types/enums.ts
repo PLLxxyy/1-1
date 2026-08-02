@@ -36,6 +36,13 @@ export enum InspectionStatus {
   Failed = 'Failed',
 }
 
+export enum HazardStatus {
+  PendingAssign = 'PendingAssign',
+  Rectifying = 'Rectifying',
+  PendingReview = 'PendingReview',
+  Closed = 'Closed',
+}
+
 export enum TrainingType {
   Induction = 'Induction',
   Regular = 'Regular',

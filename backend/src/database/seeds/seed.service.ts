@@ -4,6 +4,7 @@ import bcrypt = require('bcryptjs');
 import dayjs = require('dayjs');
 import { Repository } from 'typeorm';
 import { WorkerCertification } from '../../models/certification.entity';
+import { SafetyHazard } from '../../models/hazard.entity';
 import { InspectionItem } from '../../models/inspectionItem.entity';
 import { SafetyIncident } from '../../models/incident.entity';
 import { SafetyInspection } from '../../models/inspection.entity';
@@ -22,6 +23,7 @@ import {
   TrainingType,
   UserRole,
 } from '../../types/enums';
+import { HazardService } from '../../services/hazard.service';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -33,6 +35,9 @@ export class SeedService implements OnApplicationBootstrap {
     @InjectRepository(SafetyTraining) private readonly trainingRepository: Repository<SafetyTraining>,
     @InjectRepository(WorkerCertification)
     private readonly certificationRepository: Repository<WorkerCertification>,
+    @InjectRepository(SafetyHazard)
+    private readonly hazardRepository: Repository<SafetyHazard>,
+    private readonly hazardService: HazardService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -42,6 +47,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.seedInspections();
     await this.seedTrainings();
     await this.seedCertifications();
+    await this.seedHazards();
   }
 
   private async seedRoles() {
@@ -210,6 +216,16 @@ export class SeedService implements OnApplicationBootstrap {
         auditStatus: CertStatus.Pending,
       },
     ]);
+  }
+
+  private async seedHazards() {
+    if (await this.hazardRepository.count()) return;
+    const failedInspections = await this.inspectionRepository.find({
+      where: { status: InspectionStatus.Failed },
+    });
+    for (const inspection of failedInspections) {
+      await this.hazardService.generateFromInspection(inspection);
+    }
   }
 
   private roleDescription(role: UserRole) {
