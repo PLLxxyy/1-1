@@ -1,5 +1,5 @@
 import { apiPaths } from '../constants/apiPaths';
-import type { SafetyIncident } from '../types';
+import type { HazardStats, SafetyIncident } from '../types';
 import { request, unwrap } from '../utils/request';
 
 export interface DashboardSummary {
@@ -15,6 +15,7 @@ export interface DashboardSummary {
     failed: number;
     averageScore: number;
   };
+  hazardStats: HazardStats;
   trainingCompletionRate: number;
 }
 

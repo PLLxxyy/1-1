@@ -4,6 +4,7 @@ import bcrypt = require('bcryptjs');
 import dayjs = require('dayjs');
 import { Repository } from 'typeorm';
 import { WorkerCertification } from '../../models/certification.entity';
+import { SafetyHazard } from '../../models/hazard.entity';
 import { InspectionItem } from '../../models/inspectionItem.entity';
 import { SafetyIncident } from '../../models/incident.entity';
 import { SafetyInspection } from '../../models/inspection.entity';
@@ -14,6 +15,7 @@ import {
   AssessmentMethod,
   CertStatus,
   CertificationType,
+  HazardStatus,
   IncidentCategory,
   IncidentStatus,
   InspectionStatus,
@@ -33,6 +35,7 @@ export class SeedService implements OnApplicationBootstrap {
     @InjectRepository(SafetyTraining) private readonly trainingRepository: Repository<SafetyTraining>,
     @InjectRepository(WorkerCertification)
     private readonly certificationRepository: Repository<WorkerCertification>,
+    @InjectRepository(SafetyHazard) private readonly hazardRepository: Repository<SafetyHazard>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -42,6 +45,7 @@ export class SeedService implements OnApplicationBootstrap {
     await this.seedInspections();
     await this.seedTrainings();
     await this.seedCertifications();
+    await this.seedHazards();
   }
 
   private async seedRoles() {
@@ -208,6 +212,62 @@ export class SeedService implements OnApplicationBootstrap {
         validUntil: dayjs().add(2, 'year').format('YYYY-MM-DD'),
         photoUrl: null,
         auditStatus: CertStatus.Pending,
+      },
+    ]);
+  }
+
+  private async seedHazards() {
+    if (await this.hazardRepository.count()) return;
+    await this.hazardRepository.save([
+      {
+        title: '主体结构 8-10 层 - 连墙件设置间距',
+        description: '东侧一处连墙件缺失，脚手架整体稳定性存在隐患。',
+        inspectionId: 1,
+        inspectionName: '周例行脚手架专项检查',
+        inspectionItemId: 2,
+        inspectionItemName: '连墙件设置间距',
+        severity: SeverityLevel.Major,
+        status: HazardStatus.Rectifying,
+        assigneeId: 4,
+        deadline: dayjs().add(3, 'day').format('YYYY-MM-DD'),
+        rectifyNote: null,
+        createdById: 3,
+        closedAt: null,
+        timeline: [
+          {
+            at: dayjs().subtract(1, 'day').toISOString(),
+            label: '隐患由检查未通过项自动生成',
+            actorId: 3,
+            note: '东侧一处缺失',
+          },
+          {
+            at: dayjs().subtract(6, 'hour').toISOString(),
+            label: `已指派整改人 #4，整改期限 ${dayjs().add(3, 'day').format('YYYY-MM-DD')}`,
+            actorId: 2,
+          },
+        ],
+      },
+      {
+        title: '钢筋加工棚 - 漏电保护器动作测试',
+        description: '班前临电检查发现二级箱漏电保护器未按要求测试，已超期多日未整改。',
+        inspectionId: 2,
+        inspectionName: '班前临电检查',
+        inspectionItemId: 3,
+        inspectionItemName: '漏电保护器动作测试',
+        severity: SeverityLevel.Moderate,
+        status: HazardStatus.Pending,
+        assigneeId: null,
+        deadline: dayjs().subtract(4, 'day').format('YYYY-MM-DD'),
+        rectifyNote: null,
+        createdById: 3,
+        closedAt: null,
+        timeline: [
+          {
+            at: dayjs().subtract(6, 'day').toISOString(),
+            label: '隐患由检查未通过项自动生成',
+            actorId: 3,
+          },
+        ],
       },
     ]);
   }
