@@ -15,6 +15,12 @@ export interface DashboardSummary {
     failed: number;
     averageScore: number;
   };
+  hazards: {
+    total: number;
+    pendingReview: number;
+    overdue: number;
+    escalated: number;
+  };
   trainingCompletionRate: number;
 }
 

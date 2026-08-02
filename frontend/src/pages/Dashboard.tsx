@@ -82,6 +82,29 @@ export function Dashboard() {
       </Row>
 
       <Row gutter={[16, 16]}>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic title="隐患总数" value={summary.hazards.total} suffix="项" />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic title="待复核隐患" value={summary.hazards.pendingReview} suffix="项" />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic title="超期隐患" value={summary.hazards.overdue} suffix="项" valueStyle={{ color: '#cf1322' }} />
+          </Card>
+        </Col>
+        <Col xs={24} md={6}>
+          <Card>
+            <Statistic title="已升级隐患" value={summary.hazards.escalated} suffix="项" />
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={[16, 16]}>
         <Col xs={24} xl={15}>
           <Card title="近 30 天事件趋势">
             <ReactECharts option={trendOption} style={{ height: 320 }} />

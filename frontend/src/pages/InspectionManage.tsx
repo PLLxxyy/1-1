@@ -42,7 +42,8 @@ export function InspectionManage() {
   async function submit(values: { items: InspectionItem[] }) {
     if (!active) return;
     await executeInspection(active.id, values.items);
-    message.success('检查结果已提交');
+    const failedCount = values.items.filter((item) => !item.passed).length;
+    message.success(failedCount > 0 ? `检查结果已提交，${failedCount} 项未通过已自动生成隐患` : '检查结果已提交');
     setActive(undefined);
   }
 
