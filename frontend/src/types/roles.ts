@@ -18,3 +18,9 @@ export const canReviewCertification = (role: UserRole) =>
 
 export const canCloseIncident = (role: UserRole) =>
   role === UserRole.Admin || role === UserRole.SafetyManager;
+
+export const canReviewHazard = (role: UserRole) =>
+  role === UserRole.Admin || role === UserRole.SafetyManager;
+
+export const canAssignHazard = (role: UserRole) =>
+  role === UserRole.Admin || role === UserRole.SafetyManager || role === UserRole.Inspector;

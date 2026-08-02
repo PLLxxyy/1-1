@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 import { InspectionItem } from '../models/inspectionItem.entity';
 import { SafetyInspection } from '../models/inspection.entity';
 import { InspectionStatus } from '../types/enums';
+import { HazardService } from './hazard.service';
 
 @Injectable()
 export class InspectionService {
   constructor(
     @InjectRepository(SafetyInspection)
     private readonly inspectionRepository: Repository<SafetyInspection>,
+    private readonly hazardService: HazardService,
   ) {}
 
   async list() {
@@ -43,7 +45,7 @@ export class InspectionService {
     );
   }
 
-  async execute(id: number, items: InspectionItem[]) {
+  async execute(id: number, items: InspectionItem[], actorId = 1) {
     const inspection = await this.getById(id);
     inspection.items = items.map((item) =>
       Object.assign(new InspectionItem(), {
@@ -57,7 +59,9 @@ export class InspectionService {
       ? Math.round((inspection.passedCount / inspection.items.length) * 100)
       : 0;
     inspection.status = inspection.hazardCount > 0 ? InspectionStatus.Failed : InspectionStatus.Completed;
-    return this.inspectionRepository.save(inspection);
+    const saved = await this.inspectionRepository.save(inspection);
+    await this.hazardService.syncFromInspection(saved, actorId);
+    return saved;
   }
 
   async report(id: number) {

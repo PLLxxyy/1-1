@@ -28,7 +28,7 @@ export class InspectionController {
   @Patch(inspectionRoutes.execute)
   async execute(@Param('id') id: string, @Body('items') items: InspectionItem[], @Req() req: RequestWithUser) {
     req.auditAction = '检查结果提交';
-    return ok(await this.inspectionService.execute(Number(id), items ?? []));
+    return ok(await this.inspectionService.execute(Number(id), items ?? [], req.user?.id ?? 1));
   }
 
   @Get(inspectionRoutes.report)
