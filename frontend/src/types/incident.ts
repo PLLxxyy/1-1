@@ -15,6 +15,8 @@ export interface SafetyIncident {
   correctiveAction: string | null;
   correctiveDeadline: string | null;
   reporterId: number;
+  sourceHazardId: number | null;
+  sourceInspectionId: number | null;
   timeline: Array<{ at: string; label: string; actorId?: number; note?: string }> | null;
 }
 

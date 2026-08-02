@@ -1,4 +1,5 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { HazardLevel } from '../types/enums';
 import { SafetyInspection } from './inspection.entity';
 
 @Entity('inspection_item')
@@ -17,6 +18,9 @@ export class InspectionItem {
 
   @Column({ type: 'json' })
   photoUrls!: string[];
+
+  @Column({ type: 'enum', enum: HazardLevel, default: HazardLevel.Medium })
+  level!: HazardLevel;
 
   @ManyToOne(() => SafetyInspection, (inspection) => inspection.items, {
     onDelete: 'CASCADE',

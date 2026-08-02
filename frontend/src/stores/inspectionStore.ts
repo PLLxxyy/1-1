@@ -1,12 +1,16 @@
 import { create } from 'zustand';
 import { inspectionApi } from '../api/inspection';
-import type { InspectionItem, SafetyInspection } from '../types';
+import type {
+  InspectionExecuteResult,
+  InspectionItem,
+  SafetyInspection,
+} from '../types';
 
 interface InspectionState {
   inspections: SafetyInspection[];
   loading: boolean;
   loadInspections: () => Promise<void>;
-  executeInspection: (id: number, items: InspectionItem[]) => Promise<void>;
+  executeInspection: (id: number, items: InspectionItem[]) => Promise<InspectionExecuteResult>;
 }
 
 export const useInspectionStore = create<InspectionState>((set) => ({
@@ -21,7 +25,8 @@ export const useInspectionStore = create<InspectionState>((set) => ({
     }
   },
   async executeInspection(id, items) {
-    await inspectionApi.execute(id, items);
+    const result = await inspectionApi.execute(id, items);
     set({ inspections: await inspectionApi.list() });
+    return result;
   },
 }));

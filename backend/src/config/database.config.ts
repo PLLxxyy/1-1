@@ -1,5 +1,6 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { AuditLog } from '../models/auditLog.entity';
+import { SafetyHazard } from '../models/hazard.entity';
 import { InspectionItem } from '../models/inspectionItem.entity';
 import { Role } from '../models/role.entity';
 import { SafetyIncident } from '../models/incident.entity';
@@ -17,6 +18,7 @@ export const databaseConfig = (): TypeOrmModuleOptions => ({
   database: process.env.DB_NAME ?? process.env.MYSQL_DATABASE ?? 'safety_platform',
   entities: [
     AuditLog,
+    SafetyHazard,
     InspectionItem,
     Role,
     SafetyIncident,

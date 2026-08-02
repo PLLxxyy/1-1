@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -50,6 +51,13 @@ export class SafetyIncident {
 
   @Column({ type: 'int' })
   reporterId!: number;
+
+  @Column({ type: 'int', nullable: true })
+  @Index('IDX_incident_source_hazard', { unique: true })
+  sourceHazardId!: number | null;
+
+  @Column({ type: 'int', nullable: true })
+  sourceInspectionId!: number | null;
 
   @Column({ type: 'json', nullable: true })
   timeline!: Array<{ at: string; label: string; actorId?: number; note?: string }> | null;

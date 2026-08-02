@@ -36,6 +36,20 @@ export enum InspectionStatus {
   Failed = 'Failed',
 }
 
+export enum HazardLevel {
+  Low = 'Low',
+  Medium = 'Medium',
+  High = 'High',
+  Critical = 'Critical',
+}
+
+export enum HazardStatus {
+  PendingAssignment = 'PendingAssignment',
+  Rectifying = 'Rectifying',
+  PendingReview = 'PendingReview',
+  Closed = 'Closed',
+}
+
 export enum TrainingType {
   Induction = 'Induction',
   Regular = 'Regular',
